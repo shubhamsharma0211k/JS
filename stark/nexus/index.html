@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXUS CITY — Interactive 3D World</title>
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- Three.js r128 via CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════
+       LOADING SCREEN
+  ═══════════════════════════════════════ -->
+  <div id="loading-screen">
+    <div class="loader-inner">
+      <div class="loader-logo">
+        <span class="logo-nx">NX</span>
+        <span class="logo-city">CITY</span>
+      </div>
+      <div class="loader-bar-wrap">
+        <div class="loader-bar" id="loader-bar"></div>
+      </div>
+      <p class="loader-status" id="loader-status">Initializing city grid…</p>
+    </div>
+    <div class="loader-grid"></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       CLICK-TO-START OVERLAY
+  ═══════════════════════════════════════ -->
+  <div id="click-to-start" class="hidden">
+    <div class="cts-card">
+      <h1>NEXUS CITY</h1>
+      <p>An interactive 3D urban exploration experience</p>
+      <button id="btn-enter">ENTER CITY</button>
+      <div class="cts-controls">
+        <span><kbd>W A S D</kbd> Move</span>
+        <span><kbd>Mouse</kbd> Look</span>
+        <span><kbd>ESC</kbd> Exit / Pause</span>
+        <span><kbd>Click</kbd> Interact</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       POINTER-LOCK CROSSHAIR
+  ═══════════════════════════════════════ -->
+  <div id="crosshair">
+    <div class="ch-h"></div>
+    <div class="ch-v"></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       CANVAS
+  ═══════════════════════════════════════ -->
+  <canvas id="city-canvas"></canvas>
+
+  <!-- ═══════════════════════════════════════
+       HUD — TOP BAR
+  ═══════════════════════════════════════ -->
+  <header id="hud-top">
+    <div class="hud-logo">NEXUS<span>CITY</span></div>
+    <div class="hud-center">
+      <span id="hud-time">12:00</span>
+      <span id="hud-mode-badge" class="badge day">DAY</span>
+    </div>
+    <div class="hud-right">
+      <span id="fps-counter">60 FPS</span>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════════════
+       CONTROL PANEL — LEFT SIDE
+  ═══════════════════════════════════════ -->
+  <aside id="control-panel">
+    <button class="cp-btn active" id="btn-daynight" title="Toggle Day/Night">
+      <span class="cp-icon">☀️</span>
+      <span class="cp-label">DAY / NIGHT</span>
+    </button>
+    <button class="cp-btn" id="btn-sound" title="Toggle Sound">
+      <span class="cp-icon">♫</span>
+      <span class="cp-label">SOUND</span>
+    </button>
+    <button class="cp-btn" id="btn-weather" title="Toggle Rain">
+      <span class="cp-icon">⛅</span>
+      <span class="cp-label">WEATHER</span>
+    </button>
+    <button class="cp-btn" id="btn-perf" title="Performance Mode">
+      <span class="cp-icon">⚡</span>
+      <span class="cp-label">PERF MODE</span>
+    </button>
+    <div class="cp-divider"></div>
+    <button class="cp-btn" id="btn-pause" title="Pause / Resume">
+      <span class="cp-icon">⏸️</span>
+      <span class="cp-label">PAUSE</span>
+    </button>
+  </aside>
+
+  <!-- ═══════════════════════════════════════
+       MINI-MAP — BOTTOM RIGHT
+  ═══════════════════════════════════════ -->
+  <div id="minimap-wrap">
+    <canvas id="minimap" width="160" height="160"></canvas>
+    <div id="minimap-label">MAP</div>
+    <div id="minimap-player">▲</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       CONTROLS GUIDE — BOTTOM LEFT
+  ═══════════════════════════════════════ -->
+  <div id="controls-guide">
+    <div class="cg-row"><kbd>W A S D</kbd><span>Move</span></div>
+    <div class="cg-row"><kbd>Mouse</kbd><span>Look around</span></div>
+    <div class="cg-row"><kbd>ESC</kbd><span>Pause / Unlock</span></div>
+    <div class="cg-row"><kbd>Click</kbd><span>Interact with buildings</span></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       BUILDING INFO PANEL
+  ═══════════════════════════════════════ -->
+  <div id="building-panel" class="hidden">
+    <button id="panel-close">✕</button>
+    <div class="bp-header">
+      <span id="bp-category" class="bp-cat">PROJECT</span>
+      <h2 id="bp-title">Building Name</h2>
+    </div>
+    <p id="bp-desc">Description goes here.</p>
+    <div id="bp-stack">
+      <!-- tech tags injected by JS -->
+    </div>
+    <a id="bp-link" href="#" target="_blank" class="bp-cta">VIEW PROJECT →</a>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       PAUSE OVERLAY
+  ═══════════════════════════════════════ -->
+  <div id="pause-overlay" class="hidden">
+    <div class="pause-card">
+      <h2>PAUSED</h2>
+      <p>Press <kbd>ESC</kbd> or click below to resume</p>
+      <button id="btn-resume">RESUME</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       HOVER LABEL
+  ═══════════════════════════════════════ -->
+  <div id="hover-label" class="hidden"></div>
+
+  <script src="script.js" type="module"></script>
+</body>
+</html>

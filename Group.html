@@ -1,0 +1,137 @@
+<!-- <!DOCTYPE html>
+<html>
+<head>
+  <title>Student Registration</title>
+  <style>
+    body {
+      font-family: Arial;
+      background-color: #f4f6f8;
+    }
+    .container {
+      width: 400px;
+      margin: auto;
+      padding: 20px;
+      background: white;
+      border-radius: 8px;
+    }
+    button {
+      margin-top: 10px;
+      width: 100%; }
+  </style>
+</head>
+<body>
+    <div class="container">
+        <h2> Student Registration</h2>
+        <input type="text" id ="name" placeholder ="Student Name"><br><br><br>
+        <input type="number" id ="m1" placeholder ="Marks 1"><br><br><br>
+        <input type="number" id ="m2" placeholder ="Marks 2"><br><br><br>
+        <input type="number" id ="m3" placeholder ="Marks 3"><br><br><br>
+        <button onclick ="calculate()" > calculate Result</button>
+        <p id="output"></p>
+</div>
+<script>
+    function calculate() {
+        let name = document.getElementById("name").value;
+        let m1 = Number(document.getElementById("m1").value);
+        let m2 = Number(document.getElementById("m2").value);
+        let m3 = Number(document.getElementById("m3").value);
+        if (name===""|| m1 ===0 || m2===0 || m3 ===0){
+            document.getElementById("output").innerHTML="Please fill all the details correctly!";
+            return;}
+            let total = getTotal(m1,m2,m3);
+            let percentage = getPercentage(total);
+            let grade = getGrade(percentage);
+            document.getElementById("output").innerHTML=`Name :${name}<br>
+            Tota: ${total}<br>
+            Percentage: ${percentage}%<br>
+            Grade:${grade}`;
+
+        }
+        function getTotal(a,b,c) {
+            return a+ b +c;
+        }
+    function getPercentage(total){
+            return (total/300*100).toFixed(2);
+        }
+        function getgrade(per){
+            if(per>=80) return "A";
+            else if(per>=60) return "B";
+            else if(per>=40) return "C";
+            else return "Fail";
+        }
+  
+
+</script>
+</body>
+</html> -->
+
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Student Registration</title>
+  <style>
+    body {
+      font-family: Arial;
+      background-color: #f4f6f8;
+    }
+    .container {
+      width: 400px;
+      margin: auto;
+      padding: 20px;
+      background: white;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h2>Student Registration Form</h2>
+    <input type="text" id="name" placeholder="Enter your name"><br><br>
+    <input type="number" id="m1" placeholder="Marks in Subject 1"><br><br>
+    <input type="number" id="m2" placeholder="Marks in Subject 2"><br><br>
+    <input type="number" id="m3" placeholder="Marks in Subject 3"><br><br>
+    <button onclick="calculate()">Submit</button>
+    <p id="output"></p>
+  </div>
+
+  <script>
+    function calculate() {
+      let name = document.getElementById("name").value;
+      let m1 = Number(document.getElementById("m1").value);
+      let m2 = Number(document.getElementById("m2").value);
+      let m3 = Number(document.getElementById("m3").value);
+
+      if (name === "" || m1 === 0 || m2 === 0 || m3 === 0) {
+        document.getElementById("output").innerHTML =
+          "Please fill all the fields correctly.";
+      } else {
+        let total = getTotal(m1, m2, m3);
+        let percentage = getPercentage(total);
+        let grade = getGrade(percentage);
+
+        document.getElementById("output").innerHTML =
+          `Name: ${name}<br>
+           Total Marks: ${total}<br>
+           Percentage: ${percentage.toFixed(2)}%<br>
+           Grade: ${grade}`;
+      }
+    }
+
+    function getTotal(a, b, c) {
+      return a + b + c;
+    }
+
+    function getPercentage(total) {
+      return (total / 300) * 100;
+    }
+
+    function getGrade(p) {
+      if (p >= 80) return "A";
+      else if (p >= 60) return "B";
+      else if (p >= 40) return "C";
+      else return "Fail";
+    }
+  </script>
+</body>
+</html>

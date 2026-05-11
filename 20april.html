@@ -1,0 +1,42 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h2>Javascript DOM - Read content</h2>
+    <p id="demo">Hello Yashu</p>
+    <button onclick="readContent()">Read Content</button>
+    <script>
+        function readContent(){
+            let content = document.getElementById("demo").innerText;
+            console.log(content);
+            alert("Content is: " + content);}
+    </script>
+</body>
+</html> -->
+<!-- 
+<button id = "btn"> Click me </button>    
+<script>
+    document.getElementById("btn").addEventListener("click", function() {
+        alert("CAN Yashu get PINNED?");
+    });
+</script>  -->  
+
+<form id = "form">
+    <input type="text" id="name" placeholder="Enter your name">
+    <button type="submit">Submit</button>
+</form>
+<script>    document.getElementById("form").addEventListener("submit", function(e) {
+        e.preventDefault();
+        let name = document.getElementById("name").value;
+       
+    
+    if(name === ""){
+        e.preventDefault();
+        alert("YAshu please enter your name: ");
+
+    }});
+</script>

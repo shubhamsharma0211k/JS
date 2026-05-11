@@ -1,0 +1,44 @@
+<!-- <input type="text" id ="name" placeholder = "Enter name">
+<button onclick="display()">Submit </button>
+<p id="output"></p>
+<script>
+    const display = ()=>
+{
+    let name = document.getElementById("name").value;
+    document.getElementById("output").innerText= `MERAAAAAAAAAA,${name}`;
+};
+</script> -->
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+<div id="box">
+ <h2 class ="title">WELCOME</h2>
+ <p class = "text">This is a paragraph</p>
+ <p class = "text">This is a paragraph 2</p>
+<button onclick="useSelectors()">Click me</button>
+</div>
+</body>
+</html>
+
+<script>
+    function useSelectors() {
+    let box = document.getElementById("box");
+    box.style.border="2px solid black";
+
+    let firstPara = document.querySelector(".text");
+    firstPara.style.color="blue";
+
+    let allPara = document.querySelectorAll(".text");
+    allPara.forEach(function(p){
+        p.style.backgroundColor="yellow";
+    });}
+</script>

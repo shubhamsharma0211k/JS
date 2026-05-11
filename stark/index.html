@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STARK HUD // MK-LXXXV</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    
+    <!-- MediaPipe Dependencies -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+
+    <style>
+        :root {
+            --stark-cyan: #00f3ff;
+            --stark-blue: #0051ff;
+            --stark-red: #ff2a2a;
+            --bg-dark: #05070a;
+            --glass: rgba(0, 243, 255, 0.05);
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--bg-dark);
+            color: var(--stark-cyan);
+            font-family: 'Share Tech Mono', monospace;
+            overflow-x: hidden;
+            cursor: none;
+            user-select: none;
+        }
+
+        /* Enhanced Background Grid */
+        .bg-grid {
+            position: fixed;
+            top: -10%; left: -10%;
+            width: 120vw; height: 120vh;
+            background-image: 
+                linear-gradient(var(--stark-blue) 1px, transparent 1px),
+                linear-gradient(90deg, var(--stark-blue) 1px, transparent 1px);
+            background-size: 60px 60px;
+            z-index: -1;
+            opacity: 0.15;
+            transition: transform 0.2s ease-out;
+        }
+
+        /* Advanced Hand Cursor */
+        #hand-cursor {
+            position: fixed;
+            width: 30px;
+            height: 30px;
+            border: 1px solid var(--stark-cyan);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 10000;
+            transform: translate(-50%, -50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: width 0.2s, height 0.2s;
+        }
+
+        #hand-cursor::before {
+            content: '';
+            width: 4px; height: 4px;
+            background: var(--stark-cyan);
+            border-radius: 50%;
+        }
+
+        #hand-cursor.clicking {
+            width: 15px; height: 15px;
+            background: var(--stark-cyan);
+            box-shadow: 0 0 30px var(--stark-cyan);
+        }
+
+        /* HUD Scanning UI */
+        .hud-scanline {
+            position: fixed;
+            width: 100%; height: 2px;
+            background: rgba(0, 243, 255, 0.2);
+            box-shadow: 0 0 10px var(--stark-cyan);
+            top: 0; z-index: 999;
+            animation: scan 4s linear infinite;
+        }
+
+        .status-panel {
+            position: fixed;
+            top: 30px; left: 30px;
+            border-left: 4px solid var(--stark-cyan);
+            padding: 10px 20px;
+            background: var(--glass);
+            backdrop-filter: blur(5px);
+        }
+
+        /* Card Refinement */
+        .card {
+            background: rgba(0, 40, 80, 0.2);
+            border: 1px solid rgba(0, 243, 255, 0.3);
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+        }
+
+        .card::before {
+            content: '▲';
+            position: absolute;
+            top: 5px; right: 5px;
+            font-size: 8px; opacity: 0.5;
+        }
+
+        .card.hovered {
+            border-color: var(--stark-cyan);
+            background: rgba(0, 243, 255, 0.15);
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.2);
+        }
+
+        .output_canvas {
+            position: fixed;
+            bottom: 20px; right: 20px;
+            width: 180px;
+            border-radius: 8px;
+            border: 1px solid var(--stark-cyan);
+            transform: scaleX(-1); /* Mirror the mini-map */
+        }
+
+        @keyframes scan {
+            0% { top: 0%; }
+            100% { top: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-grid" id="grid"></div>
+    <div class="hud-scanline"></div>
+    <div id="hand-cursor"></div>
+
+    <div class="status-panel">
+        <div style="font-family: 'Orbitron'; font-size: 0.8rem; letter-spacing: 2px;">OS: JARVIS v2.0.4</div>
+        <div id="gesture-status" style="color: white; margin-top: 5px;">INITIALIZING...</div>
+    </div>
+
+    <div style="text-align: center; padding-top: 80px;">
+        <h1 style="font-family: 'Orbitron'; font-size: 3.5rem; margin: 0;">STARK INDUSTRIES</h1>
+        <p style="letter-spacing: 8px; opacity: 0.7;">NEURAL HAND-TRACKING INTERFACE</p>
+
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 25px; max-width: 1000px; margin: 50px auto; padding: 20px;">
+            <div class="card" onclick="flashScreen()"><h3>MARK XLII</h3><p>AUTONOMOUS PREHENSILE</p></div>
+            <div class="card" onclick="flashScreen()"><h3>MARK L</h3><p>NANOTECH ASSEMBLY</p></div>
+            <div class="card" onclick="flashScreen()"><h3>MARK LXXXV</h3><p>ULTIMATE CHASSIS</p></div>
+            <div class="card" onclick="flashScreen()"><h3>ARC REACTOR</h3><p>CORE STABILITY: 98%</p></div>
+            <div class="card" onclick="flashScreen()"><h3>VERONICA</h3><p>ORBITAL DEPLOYMENT</p></div>
+            <div class="card" onclick="flashScreen()"><h3>FRIDAY</h3><p>AI CORE SUBSYSTEM</p></div>
+        </div>
+    </div>
+
+    <video class="input_video" style="display:none;"></video>
+    <canvas class="output_canvas" id="miniHUD"></canvas>
+
+    <script>
+        const videoElement = document.querySelector('.input_video');
+        const canvasElement = document.getElementById('miniHUD');
+        const canvasCtx = canvasElement.getContext('2d');
+        const cursor = document.getElementById('hand-cursor');
+        const grid = document.getElementById('grid');
+        const statusText = document.getElementById('gesture-status');
+
+        // Smoothing variables (Exponential Moving Average)
+        let lastX = 0, lastY = 0;
+        const smoothing = 0.25; 
+        let isPinching = false;
+
+        function flashScreen() {
+            document.body.style.backgroundColor = "rgba(0, 243, 255, 0.2)";
+            setTimeout(() => { document.body.style.backgroundColor = "var(--bg-dark)"; }, 150);
+        }
+
+        function onResults(results) {
+            canvasCtx.save();
+            canvasCtx.clearRect(0, 0, canvasElement.width, canvasElement.height);
+            canvasCtx.drawImage(results.image, 0, 0, canvasElement.width, canvasElement.height);
+
+            if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+                const hand = results.multiHandLandmarks[0];
+                
+                // Track Index Tip (8)
+                const targetX = (1 - hand[8].x) * window.innerWidth;
+                const targetY = hand[8].y * window.innerHeight;
+
+                // Apply Smoothing
+                lastX += (targetX - lastX) * smoothing;
+                lastY += (targetY - lastY) * smoothing;
+
+                cursor.style.left = `${lastX}px`;
+                cursor.style.top = `${lastY}px`;
+
+                // Parallax Grid Effect
+                const moveX = (lastX - window.innerWidth/2) / 50;
+                const moveY = (lastY - window.innerHeight/2) / 50;
+                grid.style.transform = `translate(${-moveX}px, ${-moveY}px)`;
+
+                // Click Logic (Thumb Tip 4 to Index Tip 8)
+                const distance = Math.hypot(hand[8].x - hand[4].x, hand[8].y - hand[4].y);
+                
+                if (distance < 0.04) {
+                    if (!isPinching) {
+                        isPinching = true;
+                        cursor.classList.add('clicking');
+                        statusText.innerText = "ACTION: EXECUTE";
+                        
+                        const el = document.elementFromPoint(lastX, lastY);
+                        if (el) el.click();
+                    }
+                } else {
+                    isPinching = false;
+                    cursor.classList.remove('clicking');
+                    statusText.innerText = "SYSTEM: TRACKING";
+                }
+
+                // Hover Logic
+                const hovered = document.elementFromPoint(lastX, lastY);
+                document.querySelectorAll('.card').forEach(c => c.classList.remove('hovered'));
+                if (hovered && hovered.closest('.card')) {
+                    hovered.closest('.card').classList.add('hovered');
+                }
+            } else {
+                statusText.innerText = "SYSTEM: NO TARGET";
+            }
+            canvasCtx.restore();
+        }
+
+        const hands = new Hands({
+            locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+        });
+
+        hands.setOptions({ maxNumHands: 1, modelComplexity: 1, minDetectionConfidence: 0.75 });
+        hands.onResults(onResults);
+
+        const camera = new Camera(videoElement, {
+            onFrame: async () => { await hands.send({image: videoElement}); },
+            width: 640, height: 480
+        });
+        camera.start();
+    </script>
+</body>
+</html>

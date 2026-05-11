@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <button onclick="testWindow()">Click me</button>
+    <script>function testWindow(){
+        alert("Yashu Welcomes you ");
+        let name = prompt("Enter your name:")
+if(name !=null){let confirmMsg = confirm("Is your name " + name + "?");
+  if(confirmMsg){
+    let newWin = window.open("https://google.com","_blank");
+    setTimeout(()=>{
+        newWin.close();},3000);
+    }
+  }  
+}    
+</script>
+</body>
+</html>

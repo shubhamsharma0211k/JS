@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auto Background Color Change</title>
+</head>
+
+<body>
+    <h2>Change Background Color</h2>
+    <button onclick="changeColor()">Change</button>
+
+    <script>
+            function changeColor() {
+    let colors = [
+        "red","green","blue","yellow","pink","violet","black","gold",
+        "skyblue","magenta","silver","brown","maroon","cyan","lime",
+
+        // Light colors
+        "lightblue","lightgreen","lightpink","lightyellow","lavender",
+        "peachpuff","mistyrose","aliceblue","honeydew","mintcream",
+
+        // Dark colors
+        "darkred","darkgreen","darkblue","darkmagenta","darkcyan",
+        "navy","teal","olive","indigo","midnightblue",
+
+        // Modern / Stylish
+        "coral","salmon","tomato","orchid","plum","khaki","peru",
+        "chocolate","crimson","dodgerblue","deepskyblue","steelblue",
+
+        // Pastel
+        "powderblue","thistle","wheat","seashell","oldlace","linen",
+
+        // Neutral
+        "gainsboro","lightgray","darkgray","slategray","dimgray"
+    ];
+            let random = Math.floor(Math.random() * colors.length);
+            document.body.style.backgroundColor = colors[random];
+        }
+
+        // Auto call every 0.01 sec (10 milliseconds)
+        setInterval(changeColor, 600);
+    </script>
+</body>
+</html>

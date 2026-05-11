@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>var let const Demo</title>
+</head>
+<body>
+<script>
+// var example
+var a = 18;
+var a = 50; // redeclaration allowed
+a = 70; // reassignment allowed
+console.log("var value:", a);
+// let example
+let b = 20;
+// let b = 50; ❌ redeclaration not allowed
+b = 60; // reassignment allowed
+console.log("let value:", b);
+// const example
+const c = 90;
+// c = 80; ❌ reassignment not allowed
+console.log("const value:", c); // block scope example
+if (true) {
+var x = 3;
+let y = 5;
+const z = 7;
+}
+console.log("var x:", x); // accessible
+// console.log(y); ❌ not accessible
+// console.log(z); ❌ not accessible
+</script>
+</body>
+</html>

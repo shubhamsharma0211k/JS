@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+
+<body>
+    <h2> LOGIN PAGE</h2>
+    <input type="text" id="user" placeholder="USERNAME"><br><br>
+    <input type="password" id="pass" placeholder="password"><br><br>
+    <button onclick="login()"> Login</button>
+    <p id="msg"></p>
+    <script>
+        function login() {
+            let u = document.getElementById("user").value;
+            let p = document.getElementById("pass").value;
+            if (u === "yashu" && p === "123") {
+                document.getElementById("msg").innerHTML = "😁MERA YASHU AA GYAAAAA😁";
+            }
+            else {
+                document.getElementById("msg").innerHTML = "🥲YASHUUUU password BHOOL GYAAAAAA🥲";
+            }
+        }
+    </script>
+</body>
+
+</html>

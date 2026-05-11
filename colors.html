@@ -1,0 +1,60 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+
+<body>
+    <h2>Change Background Color</h2>
+    <button onclick="changeColor()">Change </button>
+    <script>
+        function changeColor(){
+    let colors = ["red", "green", "blue", "yellow", "pink","violet","black","gold","skyblue","magenta","silver","brown","maroon","cyan","lime"];
+    let random = Math.floor(Math.random()*colors.length);
+    document.body.style.backgroundColor = colors[random];
+}
+
+    </script>
+</body>
+
+</html> -->
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Disco Boxes</title>
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+        }
+        .box {
+            flex: 1;
+            transition: background-color 0.15s;
+        }
+    </style>
+</head>
+<body>
+
+<div class="box"></div>
+<div class="box"></div>
+<div class="box"></div>
+
+<script>
+    function randomColor() {
+        return `hsl(${Math.random()*360}, 100%, 50%)`;
+    }
+
+    setInterval(() => {
+        document.querySelectorAll(".box").forEach(box => {
+            box.style.backgroundColor = randomColor();
+        });
+    }, 120);
+</script>
+
+</body>
+</html>

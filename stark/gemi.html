@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI // DIGITAL AIR BRUSH</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+
+    <style>
+        :root {
+            --neon-blue: #00f3ff;
+            --bg-dark: #05070a;
+            --panel-glass: rgba(0, 243, 255, 0.03);
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--bg-dark);
+            color: white;
+            font-family: 'Share Tech Mono', monospace;
+            overflow: hidden; /* Prevent scrolling while drawing */
+            cursor: none; /* Hide standard mouse */
+        }
+
+        /* The main canvas where the artwork is drawn */
+        #drawingCanvas {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            z-index: 10;
+        }
+
+        /* Floating UI Panel (Top Right) */
+        .ui-panel {
+            position: fixed;
+            top: 20px; right: 20px;
+            width: 200px;
+            background: var(--panel-glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 243, 255, 0.2);
+            border-radius: 8px;
+            padding: 15px;
+            z-index: 100;
+            text-align: center;
+        }
+
+        .status { margin-bottom: 10px; font-size: 0.9rem; }
+        .active { color: var(--neon-blue); text-shadow: 0 0 5px var(--neon-blue); }
+
+        /* Color Palette Buttons */
+        .palette { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+        .color-swatch {
+            width: 100%; height: 30px;
+            border-radius: 4px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+        .color-swatch.selected { border-color: white; transform: scale(1.1); }
+
+        /* Action Buttons */
+        .action-btn {
+            margin-top: 10px; width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            color: white; border: none; padding: 8px;
+            border-radius: 4px; cursor: pointer;
+            font-family: 'Share Tech Mono';
+        }
+        .action-btn:hover { background: rgba(255, 255, 255, 0.2); }
+
+        /* The Custom Gesture Cursor */
+        #gesture-cursor {
+            position: fixed;
+            width: 20px; height: 20px;
+            border: 2px solid var(--neon-blue);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 1000;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 10px var(--neon-blue);
+        }
+
+        #gesture-cursor.drawing {
+            background: var(--neon-blue);
+            width: 10px; height: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="drawingCanvas"></canvas>
+    <div id="gesture-cursor"></div>
+
+    <div class="ui-panel">
+        <div class="status" id="statusText">NO HAND DETECTED</div>
+        <hr style="border-color: rgba(255,255,255,0.1);">
+        
+        <div class="status">COLOR</div>
+        <div class="palette">
+            <div class="color-swatch selected" style="background: #00f3ff;" onclick="setColor('#00f3ff', this)"></div>
+            <div class="color-swatch" style="background: #ff0055;" onclick="setColor('#ff0055', this)"></div>
+            <div class="color-swatch" style="background: #aaff00;" onclick="setColor('#aaff00', this)"></div>
+            <div class="color-swatch" style="background: #ffaa00;" onclick="setColor('#ffaa00', this)"></div>
+        </div>
+
+        <div class="status" style="margin-top: 10px;">SIZE: <span id="sizeVal">5</span>px</div>
+        <input type="range" id="brushSize" min="1" max="50" value="5" style="width: 100%;">
+
+        <button class="action-btn" onclick="clearCanvas()">CLEAR CANVAS</button>
+    </div>
+
+    <video class="input_video" style="display:none;"></video>
+
+    <script>
+        const videoElement = document.querySelector('.input_video');
+        const drawingCanvas = document.getElementById('drawingCanvas');
+        const drawCtx = drawingCanvas.getContext('2d');
+        const cursor = document.getElementById('gesture-cursor');
+        const statusText = document.getElementById('statusText');
+
+        // Set canvas internal dimensions to match viewport
+        function resizeCanvas() {
+            drawingCanvas.width = window.innerWidth;
+            drawingCanvas.height = window.innerHeight;
+            // Maintain existing artwork after resize (basic clear in this implementation)
+            clearCanvas();
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas(); // Initial call
+
+        // Drawing State Variables
+        let isDrawing = false;
+        let brushColor = '#00f3ff';
+        let brushSize = 5;
+        let lastX = 0, lastY = 0; // For continuous line strokes
+
+        // UI Interaction Functions
+        function setColor(color, element) {
+            brushColor = color;
+            document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('selected'));
+            element.classList.add('selected');
+            cursor.style.borderColor = color;
+            cursor.style.boxShadow = `0 0 10px ${color}`;
+        }
+
+        function clearCanvas() {
+            drawCtx.clearRect(0, 0, drawingCanvas.width, drawingCanvas.height);
+        }
+
+        // Setup Brush Size Slider
+        const sizeSlider = document.getElementById('brushSize');
+        sizeSlider.addEventListener('input', (e) => {
+            brushSize = e.target.value;
+            document.getElementById('sizeVal').innerText = brushSize;
+        });
+
+        // Main Hand Tracking Logic (MediaPipe)
+        function onResults(results) {
+            if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+                const hand = results.multiHandLandmarks[0];
+                statusText.innerText = "SYSTEM: READY";
+                statusText.classList.add('active');
+
+                // 1. Map Index Finger Tip (Landmark 8) to Canvas Coordinates
+                // We mirror the X-axis (1 - x) because webcam view is mirrored
+                const currentX = (1 - hand[8].x) * drawingCanvas.width;
+                const currentY = hand[8].y * drawingCanvas.height;
+
+                // Move visual cursor
+                cursor.style.left = `${currentX}px`;
+                cursor.style.top = `${currentY}px`;
+
+                // 2. Gesture Detection: Pinch (Thumb Tip 4 and Index Tip 8)
+                const distance = Math.hypot(hand[8].x - hand[4].x, hand[8].y - hand[4].y);
+                const pinchThreshold = 0.04; // Adjust sensitivity here
+
+                if (distance < pinchThreshold) {
+                    // Start or continue drawing a stroke
+                    if (!isDrawing) {
+                        isDrawing = true;
+                        cursor.classList.add('drawing');
+                        // Start a new line segment at this point
+                        lastX = currentX;
+                        lastY = currentY;
+                    }
+                    
+                    // Draw a continuous line from the previous frame to the current frame
+                    drawCtx.beginPath();
+                    drawCtx.moveTo(lastX, lastY); // Previous position
+                    drawCtx.lineTo(currentX, currentY); // Current position
+                    
+                    // Set stroke styles
+                    drawCtx.strokeStyle = brushColor;
+                    drawCtx.lineWidth = brushSize;
+                    drawCtx.lineCap = 'round'; // Smoother line connections
+                    drawCtx.lineJoin = 'round';
+                    
+                    drawCtx.stroke(); // Render the line
+
+                    // Update last known position for the next frame
+                    lastX = currentX;
+                    lastY = currentY;
+
+                } else {
+                    // Not pinching: Stop the current stroke
+                    isDrawing = false;
+                    cursor.classList.remove('drawing');
+                }
+
+            } else {
+                statusText.innerText = "NO HAND DETECTED";
+                statusText.classList.remove('active');
+                isDrawing = false; // Stop drawing if hand is lost
+            }
+        }
+
+        // Initialize MediaPipe Hands
+        const hands = new Hands({
+            locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+        });
+
+        hands.setOptions({
+            maxNumHands: 1, // Focus on single hand drawing
+            modelComplexity: 1,
+            minDetectionConfidence: 0.7,
+            minTrackingConfidence: 0.7
+        });
+        hands.onResults(onResults);
+
+        // Initialize Camera Utilities
+        const camera = new Camera(videoElement, {
+            onFrame: async () => {
+                await hands.send({image: videoElement});
+            },
+            width: 640,
+            height: 480
+        });
+        camera.start();
+    </script>
+</body>
+</html>

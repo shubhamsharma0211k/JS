@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Finger-Track Pop</title>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+    <style>
+        body { margin: 0; background: #111; color: white; font-family: sans-serif; overflow: hidden; }
+        canvas { position: absolute; top: 0; left: 0; z-index: 1; transform: scaleX(-1); } /* Mirror effect */
+        #ui { position: absolute; top: 20px; left: 20px; z-index: 10; pointer-events: none; }
+        #target { 
+            position: absolute; width: 60px; height: 60px; 
+            background: radial-gradient(circle, #00d2ff, #3a7bd5); 
+            border-radius: 50%; z-index: 5; display: none;
+            box-shadow: 0 0 20px #00d2ff;
+        }
+        #cursor {
+            position: absolute; width: 20px; height: 20px;
+            background: white; border: 2px solid black;
+            border-radius: 50%; z-index: 100; pointer-events: none;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div id="ui">
+        <h1>Finger-Pop</h1>
+        <p>Point your index finger at the screen!</p>
+        <h2 id="score">Score: 0</h2>
+    </div>
+    <div id="target"></div>
+    <div id="cursor"></div>
+    <canvas id="output_canvas"></canvas>
+
+    <script>
+        const canvasElement = document.getElementById('output_canvas');
+        const ctx = canvasElement.getContext('2d');
+        const target = document.getElementById('target');
+        const cursor = document.getElementById('cursor');
+        const scoreEl = document.getElementById('score');
+        
+        let score = 0;
+        let targetX = 0; let targetY = 0;
+
+        function moveTarget() {
+            targetX = Math.random() * (window.innerWidth - 100) + 50;
+            targetY = Math.random() * (window.innerHeight - 100) + 50;
+            target.style.left = targetX + 'px';
+            target.style.top = targetY + 'px';
+            target.style.display = 'block';
+        }
+
+        const hands = new Hands({locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`});
+        hands.setOptions({ maxNumHands: 1, modelComplexity: 1, minDetectionConfidence: 0.5, minTrackingConfidence: 0.5 });
+
+        hands.onResults((results) => {
+            canvasElement.width = window.innerWidth;
+            canvasElement.height = window.innerHeight;
+            ctx.clearRect(0, 0, canvasElement.width, canvasElement.height);
+
+            if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+                const hand = results.multiHandLandmarks[0];
+                // Index Finger Tip is Landmark 8
+                const indexTip = hand[8];
+                
+                // Convert normalized coordinates to pixel coordinates (mirrored)
+                const x = (1 - indexTip.x) * window.innerWidth;
+                const y = indexTip.y * window.innerHeight;
+
+                // Move cursor
+                cursor.style.display = 'block';
+                cursor.style.left = x + 'px';
+                cursor.style.top = y + 'px';
+
+                // Check collision
+                const dist = Math.hypot(x - (targetX + 30), y - (targetY + 30));
+                if (dist < 40) {
+                    score++;
+                    scoreEl.innerText = `Score: ${score}`;
+                    moveTarget();
+                }
+            }
+        });
+
+        const camera = new Camera(document.createElement('video'), {
+            onFrame: async () => { await hands.send({image: camera.video}); },
+            width: 1280, height: 720
+        });
+
+        camera.start();
+        moveTarget();
+    </script>
+</body>
+</html>

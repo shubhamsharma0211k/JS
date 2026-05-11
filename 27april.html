@@ -1,0 +1,79 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Window Example</title>
+</head>
+
+<body>
+
+    <button onclick="testWindow()">Click me</button>
+
+    <script>
+        function testWindow() {
+            alert("Yashu Welcomes you");
+
+            let name = prompt("Enter your name:");
+
+            if (name != null) {
+                let confirmMsg = confirm("Is your name " + name + "?");
+
+                if (confirmMsg) {
+                    let newWin = window.open("https://google.com", "_blank");
+
+                    setTimeout(() => {
+                        newWin.close();
+                    }, 3);
+                }
+            }
+        }
+    </script>
+
+</body>
+
+</html> -->
+
+
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <button onclick="getInfo()">Get BROWSER Info</button>
+    <script>
+        function getInfo(){
+            alert("Browser: " + navigator.appName + "\nVersion:" + navigator.appVersion + "\nPLATFORM:" + navigator.platform +
+                  "\n Language:" + navigator.language + "\nONLINE:" + navigator.onLine);
+        }
+        </script>
+</body>
+</html> -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>flat() Example</title>
+</head>
+<body>
+
+<h2>JavaScript flat(1) Example</h2>
+<p id="result"></p>
+
+<script>
+    let arr = [1, [2, [3]]];
+    let output = arr.flat(1);
+
+    document.getElementById("result").innerHTML =
+        "Original Array: " + JSON.stringify(arr) + "<br>" +
+        "After flat(1): " + JSON.stringify(output);
+</script>
+
+</body>
+</html>

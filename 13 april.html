@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern DOM Selectors</title>
+    <style>
+        /* General Reset & Layout */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        /* The Box (Card Design) */
+        #box {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            width: 320px;
+            transition: all 0.4s ease;
+            border: 2px solid transparent;
+        }
+
+        .title {
+            color: #333;
+            margin-bottom: 1rem;
+            letter-spacing: 1px;
+        }
+
+        .text {
+            color: #666;
+            line-height: 1.6;
+            margin: 10px 0;
+            padding: 5px;
+            border-radius: 4px;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* Button Styling */
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            margin-top: 15px;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        /* Classes to be toggled by JS */
+        .active-box {
+            border-color: #333 !important;
+            transform: translateY(-5px);
+        }
+
+        .highlight-blue {
+            color: #007bff !important;
+            font-weight: bold;
+        }
+
+        .bg-yellow {
+            background-color: #fff3cd !important;
+        }
+    </style>
+</head>
+<body>
+
+<div id="box">
+    <h2 class="title">WELCOME</h2>
+    <p class="text">This is a paragraph</p>
+    <p class="text">This is a paragraph 2</p>
+    <button onclick="useSelectors()">Apply Styles</button>
+</div>
+
+<script>
+    function useSelectors() {
+        // 1. Selecting by ID
+        const box = document.getElementById("box");
+        box.classList.add("active-box");
+
+        // 2. querySelector (Targets only the FIRST match)
+        const firstPara = document.querySelector(".text");
+        firstPara.classList.add("highlight-blue");
+
+        // 3. querySelectorAll (Targets ALL matches)
+        const allPara = document.querySelectorAll(".text");
+        allPara.forEach(p => {
+            p.classList.add("bg-yellow");
+        });
+    }
+</script>
+
+</body>
+</html>

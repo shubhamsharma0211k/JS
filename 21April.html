@@ -1,0 +1,54 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Popup Example</title>
+</head>
+<body>
+<button onclick="showDialog()">click me </button>
+<script>
+function showDialog() {
+    let name = prompt("What is your name?");
+    let isSure = confirm("Is your name " + name + "?");
+
+if (isSure) {
+    alert("Hello, " + name + "!");
+} else {
+    alert("Please refresh the page and enter your name again.");
+}}
+</script>
+
+</body>
+</html>
+ -->
+
+ <!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+
+<body>
+    <button onclick="showInfo()">click me</button>
+
+    <script>
+        function showInfo() {
+            let width = window.innerWidth;
+            let height = window.innerHeight;
+
+            alert("Width: " + width + "px, Height: " + height + "px");
+
+            let result = confirm("Open a new page?");
+            if (result) {
+                window.open("https://www.google.com", "_blank");
+            }
+        }
+    </script>
+
+</body>
+
+</html>
